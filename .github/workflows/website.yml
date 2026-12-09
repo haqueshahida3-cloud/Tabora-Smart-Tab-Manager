@@ -71,10 +71,24 @@ jobs:
           # Override with the repository variable SITE_ORIGIN for a custom
           # domain or a user/organisation site.
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
-        run: npm run build
+        # build + verify: fails here if any internal URL lacks the base path,
+        # which is the exact defect that shipped an unstyled site.
+        run: npm run build:pages
 
       - name: Test
+        env:
+          # Same origin as the build, so the suites assert against the
+          # deployable artifact. The test setup will not rebuild dist/ when it
+          # already matches this configuration.
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
         run: npm run test
+
+      - name: Verify the artifact that will be deployed
+        env:
+          # Last gate, deliberately *after* the tests: it inspects dist/ as it
+          # exists now, not as the build script intended it.
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+        run: npm run verify
 
       - name: Upload Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -111,3 +125,57 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Verify the live site
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          # Pages serves from a CDN, so give it a moment to settle, then assert
+          # that the styling and the popup preview actually load. This is the
+          # check that would have caught the unstyled deploy.
+          set -eu
+          base="${PAGE_URL%/}"
+          echo "Verifying $base"
+
+          check() {
+            url="$1"
+            expect="$2"
+            for attempt in 1 2 3 4 5 6; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$url" || echo 000)
+              if [ "$code" = "$expect" ]; then
+                echo "  ok   $code  $url"
+                return 0
+              fi
+              sleep 5
+            done
+            echo "  FAIL $code  $url (expected $expect)"
+            return 1
+          }
+
+          status=0
+          check "$base/" 200 || status=1
+          check "$base/assets/site.css" 200 || status=1
+          check "$base/assets/site.js" 200 || status=1
+          check "$base/favicon.ico" 200 || status=1
+          check "$base/og-image.png" 200 || status=1
+          check "$base/preview/popup.html" 200 || status=1
+          check "$base/preview/popup.css" 200 || status=1
+          check "$base/preview/demo.js" 200 || status=1
+          check "$base/faq/" 200 || status=1
+          check "$base/sitemap.xml" 200 || status=1
+          check "$base/robots.txt" 200 || status=1
+
+          # The served HTML must reference the stylesheet under the base path,
+          # not at the domain root.
+          html=$(curl -s --max-time 20 "$base/")
+          base_path=$(printf '%s' "$base" | sed -E 's#^https?://[^/]+##')
+          if [ -n "$base_path" ]; then
+            printf '%s' "$html" | grep -q "\"$base_path/assets/site.css\"" \
+              && echo "  ok   stylesheet URL carries $base_path" \
+              || { echo "  FAIL stylesheet URL is missing $base_path"; status=1; }
+            printf '%s' "$html" | grep -q "href=\"/assets/site.css\"" \
+              && { echo "  FAIL stylesheet points at the domain root"; status=1; } \
+              || echo "  ok   no root-relative stylesheet"
+          fi
+
+          exit $status

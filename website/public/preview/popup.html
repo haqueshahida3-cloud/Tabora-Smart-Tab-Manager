@@ -119,8 +119,12 @@
 
       <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     </div>
-    <script type="module" src="popup.js"></script>
-      <!-- Preview harness: fills the real popup markup with static demo tabs. -->
+    <!--
+      The extension's own popup.js is NOT shipped here: it needs WebExtension
+      APIs that do not exist on a public page, and it is not part of the
+      website build. demo.js is the entire preview harness — it fills this
+      real popup markup with static, inert demo data.
+    -->
     <script src="demo.js" defer></script>
   </body>
 </html>

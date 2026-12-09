@@ -210,6 +210,54 @@ for (const file of htmlFiles) {
   }
 }
 
+// Every site-root URL must actually carry the deploy base path. The audit above
+// strips the base before resolving, which is correct for file lookups but blind
+// to a *missing* base — exactly the bug that shipped an unstyled site.
+//
+// This assertion is what would have caught it: with basePath set here but not in
+// the HTML, the build now fails instead of publishing.
+const EXPECTED_PREFIXES = ["assets/", "preview/"];
+for (const file of htmlFiles) {
+  const content = readFileSync(file, "utf8");
+  for (const match of content.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+    const target = match[1];
+    if (target.startsWith("//")) continue;
+    if (basePath) {
+      if (target !== `${basePath}/` && !target.startsWith(`${basePath}/`)) {
+        problems.push(
+          `${file}: "${target}" is missing the deploy base path "${basePath}"`,
+        );
+      }
+    }
+    // A project-site build must never emit bare root asset paths.
+    for (const prefix of EXPECTED_PREFIXES) {
+      if (basePath && target.startsWith(`/${prefix}`)) {
+        problems.push(
+          `${file}: "${target}" points at the domain root instead of "${basePath}/${prefix}"`,
+        );
+      }
+    }
+  }
+}
+
+// robots.txt and the sitemap must describe the deployment too.
+// Only real page URLs are checked: the sitemap's xmlns is a schema identifier,
+// not something a browser or crawler fetches.
+for (const meta of ["robots.txt", "sitemap.xml"]) {
+  const file = join(dist, meta);
+  if (!existsSync(file)) continue;
+  const content = readFileSync(file, "utf8");
+  const absolute = [
+    ...content.matchAll(/Sitemap:\s*(https?:\/\/[^\s]+)/g),
+    ...content.matchAll(/<loc>\s*(https?:\/\/[^\s<]+)\s*<\/loc>/g),
+  ].map((m) => m[1]);
+  for (const found of absolute) {
+    if (basePath && !found.startsWith(`${origin}/`)) {
+      problems.push(`${meta}: URL outside the deployment -> ${found}`);
+    }
+  }
+}
+
 // anchors must resolve within the same page
 for (const page of written) {
   const content = readFileSync(page.file, "utf8");
