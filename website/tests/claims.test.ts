@@ -7,7 +7,7 @@
  * drift from the code.
  */
 
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -226,5 +226,114 @@ describe("repository hygiene", () => {
     ]) {
       expect(existsSync(join(repoRoot, file)), `missing extension file ${file}`).toBe(true);
     }
+  });
+});
+
+type SiteModule = typeof import("../src/lib/site.js");
+
+describe("deploy base path", () => {
+  let site: SiteModule;
+
+  beforeAll(async () => {
+    site = await import("../src/lib/site.js");
+  });
+
+  /**
+   * A GitHub Pages project site is served from /<repo>, so root-relative
+   * links like "/assets/site.css" would 404. These tests pin the behaviour
+   * that made the first deploy fail.
+   */
+  // siteOrigin() reads the environment on every call, so each case pins it.
+  // The module is imported once (ESM caches it) and the env is swapped around
+  // each assertion.
+  function withOrigin(run: (site: SiteModule) => void, origin: string | undefined): void {
+    const previous = process.env.SITE_ORIGIN;
+    if (origin === undefined) delete process.env.SITE_ORIGIN;
+    else process.env.SITE_ORIGIN = origin;
+    try {
+      run(site);
+    } finally {
+      if (previous === undefined) delete process.env.SITE_ORIGIN;
+      else process.env.SITE_ORIGIN = previous;
+    }
+  }
+
+  it("a root deploy needs no prefix", () => {
+    // User/organisation site: served from "/", so links stay as they are.
+    withOrigin((site) => {
+      expect(site.useBasePath()).toBe(false);
+      expect(site.basePath()).toBe("");
+      expect(site.href("faq/")).toBe("/faq/");
+      expect(site.asset("assets/site.css")).toBe("/assets/site.css");
+    }, "https://owner.github.io");
+  });
+
+  it("a project deploy is prefixed with the repository path", () => {
+    withOrigin((site) => {
+      expect(site.useBasePath()).toBe(true);
+      expect(site.basePath()).toBe("/repo");
+      expect(site.href("faq/")).toBe("/repo/faq/");
+      expect(site.href("")).toBe("/repo/");
+      expect(site.asset("assets/site.css")).toBe("/repo/assets/site.css");
+      // absolute URLs carry the path too, so canonical/OG match the real URL
+      expect(site.absoluteUrl("faq/")).toBe("https://owner.github.io/repo/faq/");
+    }, "https://owner.github.io/repo");
+  });
+
+  it("a trailing slash on the origin does not double up", () => {
+    withOrigin((site) => {
+      expect(site.basePath()).toBe("/repo");
+      expect(site.asset("favicon.ico")).toBe("/repo/favicon.ico");
+    }, "https://owner.github.io/repo/");
+  });
+
+  it("external links, mailto and anchors pass through untouched", () => {
+    withOrigin((site) => {
+      for (const target of [
+        "https://github.com/x/y",
+        "mailto:a@b.c",
+        "tel:+123",
+        "#main",
+      ]) {
+        expect(site.linkTarget(target)).toBe(target);
+      }
+      expect(site.linkTarget("faq/")).toBe("/repo/faq/");
+    }, "https://owner.github.io/repo");
+  });
+
+  it("the build script supports a sub-path deploy", () => {
+    const build = readFileSync(join(websiteRoot, "scripts/build.mjs"), "utf8");
+    // The base path must be derived from SITE_ORIGIN and applied to the audit.
+    expect(build).toContain("basePath");
+    expect(build).toContain("SITE_ORIGIN");
+    expect(build).toContain("stripBase");
+  });
+
+  it("no page hard-codes a root-relative link", () => {
+    const offenders: string[] = [];
+    for (const file of walk(join(websiteRoot, "src"))) {
+      if (!file.endsWith(".ts")) continue;
+      // Content data files are string-based and rewritten at render time.
+      if (file.includes("/content/")) continue;
+      // Skip this test file's own illustrative string literals.
+      if (file.endsWith("claims.test.ts")) continue;
+      const code = readFileSync(file, "utf8");
+      for (const match of code.matchAll(/(?:href|src)="(\/[^"$][^"]*)"/g)) {
+        offenders.push(`${file.replace(websiteRoot + "/", "")}: ${match[1]}`);
+      }
+    }
+    expect(offenders, `hard-coded root-relative links: ${offenders.join(", ")}`).toEqual([]);
+  });
+
+  it("content link rewriting respects the base path", () => {
+    const input = '<a href="/faq/">FAQ</a> and <a href="https://x.dev/">external</a>';
+    withOrigin((site) => {
+      expect(site.rewriteContentLinks(input)).toBe(input);
+    }, "https://owner.github.io");
+    withOrigin((site) => {
+      const out = site.rewriteContentLinks(input);
+      expect(out).toContain('href="/repo/faq/"');
+      expect(out).toContain('href="https://x.dev/"');
+    }, "https://owner.github.io/repo");
   });
 });

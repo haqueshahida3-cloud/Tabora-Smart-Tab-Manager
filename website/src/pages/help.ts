@@ -8,7 +8,7 @@
 import { html, raw, type HtmlValue } from "../lib/html.js";
 import { renderPage, type PageMeta } from "../components/layout.js";
 import { ctaBand, pageHeader } from "../components/sections.js";
-import { SITE } from "../lib/site.js";
+import { SITE, href } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "help/",
@@ -164,7 +164,7 @@ export function render(): { meta: PageMeta; body: string } {
         <ul>
           ${raw(
             TOPICS.map(
-              (item) => html`<li><a href="/help/#${item.id}">${item.title}</a></li>`.value,
+              (item) => html`<li><a href="${href(`help/#${item.id}`)}">${item.title}</a></li>`.value,
             ).join(""),
           )}
         </ul>
@@ -180,7 +180,7 @@ export function render(): { meta: PageMeta; body: string } {
           <li>
             <h3>Install</h3>
             <p>
-              Follow the <a href="/install/">installation guide</a>. Pin the button to the toolbar
+              Follow the <a href="${href("install/")}">installation guide</a>. Pin the button to the toolbar
               so TabNest is one click away.
             </p>
           </li>
@@ -211,7 +211,7 @@ export function render(): { meta: PageMeta; body: string } {
           <p style="margin-bottom:0">
             <strong>Still not working?</strong> Email
             <a href="mailto:${SITE.email}">${SITE.email}</a> with your Firefox and TabNest versions,
-            what you expected and what happened. The <a href="/contact/#bugs">bug report guide</a>
+            what you expected and what happened. The <a href="${href("contact/#bugs")}">bug report guide</a>
             has a copyable template.
           </p>
         </div>

@@ -8,6 +8,7 @@ import { renderPage, type PageMeta } from "../components/layout.js";
 import { icons } from "../components/icons.js";
 import { ctaBand } from "../components/sections.js";
 import { FAQ, FAQ_CATEGORIES } from "../content/faq.js";
+import { href, rewriteContentLinks } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "faq/",
@@ -40,7 +41,7 @@ function faqItem(entry: (typeof FAQ)[number]): HtmlValue {
   return html`<details class="faq-item" id="${entry.id}" data-search="${searchable}">
     <summary>${entry.question}</summary>
     <div class="faq-answer">
-      <p>${raw(entry.answer)}</p>
+      <p>${raw(rewriteContentLinks(entry.answer))}</p>
     </div>
   </details>`;
 }
@@ -80,7 +81,7 @@ export function render(): { meta: PageMeta; body: string } {
 
       <p class="faq-empty" id="faqEmpty" hidden>
         No questions match that search. Try a different word, or
-        <a href="/contact/">ask us directly</a>.
+        <a href="${href("contact/")}">ask us directly</a>.
       </p>
     </div>
   </section>

@@ -7,6 +7,7 @@ import { html, raw, type HtmlValue } from "../lib/html.js";
 import { renderPage, type PageMeta } from "../components/layout.js";
 import { icons } from "../components/icons.js";
 import { ctaBand, pageHeader, sectionHeading } from "../components/sections.js";
+import { href } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "features/",
@@ -221,7 +222,7 @@ export function render(): { meta: PageMeta; body: string } {
         </table>
       </div>
       <p class="small muted" style="margin-top:0.8rem">
-        Planned features are described on the <a href="/roadmap/">roadmap</a> and may change.
+        Planned features are described on the <a href="${href("roadmap/")}">roadmap</a> and may change.
       </p>
     </div>
   </section>

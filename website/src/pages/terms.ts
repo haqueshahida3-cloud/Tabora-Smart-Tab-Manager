@@ -9,7 +9,7 @@
 import { html, raw } from "../lib/html.js";
 import { renderPage, type PageMeta } from "../components/layout.js";
 import { pageHeader } from "../components/sections.js";
-import { SITE } from "../lib/site.js";
+import { SITE, href } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "terms/",
@@ -42,7 +42,7 @@ function sidebar(): ReturnType<typeof html> {
     <ul>
       ${raw(
         SECTIONS.map(
-          ([id, label]) => html`<li><a href="/terms/#${id}">${label}</a></li>`.value,
+          ([id, label]) => html`<li><a href="${href(`terms/#${id}`)}">${label}</a></li>`.value,
         ).join(""),
       )}
     </ul>
@@ -166,7 +166,7 @@ export function render(): { meta: PageMeta; body: string } {
           </li>
           <li>
             <strong>Feature scope.</strong> Only the features documented on this site are included.
-            Planned features on the <a href="/roadmap/">roadmap</a> may change or never ship.
+            Planned features on the <a href="${href("roadmap/")}">roadmap</a> may change or never ship.
           </li>
         </ul>
 
@@ -229,7 +229,7 @@ export function render(): { meta: PageMeta; body: string } {
         <ul>
           <li>
             Material changes will be published on this page with a new "last updated" date and noted
-            in the <a href="/changelog/">changelog</a>.
+            in the <a href="${href("changelog/")}">changelog</a>.
           </li>
           <li>
             Continuing to use TabNest after a change means you accept the updated terms. If you do
@@ -261,7 +261,7 @@ export function render(): { meta: PageMeta; body: string } {
         <h2 id="contact">13. Contact</h2>
         <p>
           Questions about these terms: <a href="mailto:${SITE.email}">${SITE.email}</a>, or use the
-          <a href="/contact/">contact page</a>.
+          <a href="${href("contact/")}">contact page</a>.
         </p>
         <p>
           <strong>Last updated:</strong> <time datetime="${SITE.lastUpdated}">${SITE.lastUpdated}</time

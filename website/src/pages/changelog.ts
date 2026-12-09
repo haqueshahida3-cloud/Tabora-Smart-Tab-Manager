@@ -8,7 +8,7 @@ import { renderPage, type PageMeta } from "../components/layout.js";
 import { icons } from "../components/icons.js";
 import { ctaBand, pageHeader } from "../components/sections.js";
 import { RELEASES } from "../content/changelog.js";
-import { SITE } from "../lib/site.js";
+import { SITE, href } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "changelog/",
@@ -70,7 +70,7 @@ function release(entry: (typeof RELEASES)[number], isFirst: boolean): HtmlValue 
       : html`<div class="callout">
           <p style="margin-bottom:0">
             This release is still being planned. Specific features may change before it ships — see
-            the <a href="/roadmap/">roadmap</a> for the current intent.
+            the <a href="${href("roadmap/")}">roadmap</a> for the current intent.
           </p>
         </div>`}
   </article>`;

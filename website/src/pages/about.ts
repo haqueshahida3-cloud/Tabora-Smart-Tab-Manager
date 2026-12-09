@@ -8,7 +8,7 @@ import { html, raw, type HtmlValue } from "../lib/html.js";
 import { renderPage, type PageMeta } from "../components/layout.js";
 import { icons } from "../components/icons.js";
 import { ctaBand, pageHeader, sectionHeading } from "../components/sections.js";
-import { SITE } from "../lib/site.js";
+import { SITE, href } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "about/",
@@ -202,7 +202,7 @@ export function render(): { meta: PageMeta; body: string } {
           The full source is at
           <a href="${SITE.github}" rel="noopener">${SITE.github.replace("https://", "")}</a>, under
           the MIT licence. If you find a discrepancy between what this site claims and what the code
-          does, please <a href="/contact/">tell us</a> — the claim is the thing we would change.
+          does, please <a href="${href("contact/")}">tell us</a> — the claim is the thing we would change.
         </p>
       </div>
 
