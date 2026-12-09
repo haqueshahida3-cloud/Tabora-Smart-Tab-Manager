@@ -6,3 +6,4 @@ coverage/
 
 # Generated brand assets are committed (they are part of the deliverable),
 # so nothing under public/ is ignored here.
+.tmp-subpath-dist/

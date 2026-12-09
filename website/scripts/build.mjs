@@ -15,12 +15,16 @@
 
 import { build as esbuild } from "esbuild";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { register } from "node:module";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dist = join(root, "dist");
+// Output directory is overridable so tests and alternate deploys can build
+// into their own folder instead of clobbering dist/.
+const dist = process.env.BUILD_OUT_DIR
+  ? resolve(process.env.BUILD_OUT_DIR)
+  : join(root, "dist");
 const origin = (process.env.SITE_ORIGIN || "https://tabnest.pages.dev").replace(/\/$/, "");
 // A GitHub Pages *project* site is served from /<repo>, so links need a base.
 const basePath = (() => {

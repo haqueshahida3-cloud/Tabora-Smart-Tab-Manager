@@ -10,26 +10,29 @@
 
 import { afterAll, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+// Build into a private directory: the other suites read dist/, and building
+// the sub-path variant over it would race with them.
 const out = join(root, ".tmp-subpath-dist");
 const ORIGIN = "https://example-owner.github.io/example-repo";
 const BASE = "/example-repo";
 
+let built = false;
+
 function buildWithBase(): void {
+  if (built) return;
   rmSync(out, { recursive: true, force: true });
-  // The build writes to dist/; snapshot that output so the root-deploy build
-  // used by the other suites is not disturbed.
   execFileSync(process.execPath, [join(root, "scripts/build.mjs")], {
     cwd: root,
-    env: { ...process.env, SITE_ORIGIN: ORIGIN },
+    env: { ...process.env, SITE_ORIGIN: ORIGIN, BUILD_OUT_DIR: out },
     stdio: "pipe",
   });
-  cpSync(join(root, "dist"), out, { recursive: true });
+  built = true;
 }
 
 describe("sub-path deployment", () => {
@@ -39,7 +42,6 @@ describe("sub-path deployment", () => {
 
   it("every internal link and asset is prefixed with the base path", () => {
     buildWithBase();
-
     const pages = ["index.html", "features/index.html", "privacy/index.html", "404.html"];
     const problems: string[] = [];
 
