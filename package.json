@@ -1,0 +1,32 @@
+{
+  "name": "tabnest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TabNest — a professional tab manager extension for Mozilla Firefox. Phase 1: core tab management.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "node scripts/build.mjs",
+    "build:watch": "node scripts/build.mjs --watch",
+    "validate": "web-ext lint --source-dir=dist",
+    "package": "npm run build && web-ext build --source-dir=dist --artifacts-dir=artifacts",
+    "clean": "node -e \"import('node:fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "esbuild": "^0.28.0",
+    "eslint": "^10.0.0",
+    "globals": "^17.0.0",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^5.0.0",
+    "web-ext": "^10.0.0"
+  }
+}
