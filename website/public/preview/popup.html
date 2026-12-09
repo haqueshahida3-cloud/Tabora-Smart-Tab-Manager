@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TabNest popup — live preview</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/preview/popup.css" />
+    <base target="_blank" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+              <rect x="2" y="4" width="14" height="14" rx="3" fill="currentColor" opacity="0.35" />
+              <rect x="8" y="8" width="14" height="14" rx="3" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-name">TabNest</span>
+          <span class="brand-count" id="tabCount" role="status" aria-live="polite">0 tabs</span>
+        </div>
+        <div class="header-controls">
+          <label class="visually-hidden" for="themeSelect">Theme</label>
+          <select id="themeSelect" class="select" aria-label="Theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+          <label class="visually-hidden" for="localeSelect">Language</label>
+          <select id="localeSelect" class="select" aria-label="Language">
+            <option value="system">Language</option>
+            <option value="en">English</option>
+            <option value="bn">বাংলা (Bangla)</option>
+          </select>
+          <button id="settingsButton" class="icon-button" type="button" title="Settings" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="search-row">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Search tabs by title or URL…"
+          placeholder="Search tabs by title or URL…"
+          aria-label="Search tabs"
+          aria-label="Search tabs"
+        />
+      </div>
+
+      <div id="duplicatesBanner" class="banner" hidden>
+        <span id="duplicatesText"></span>
+        <button id="closeDuplicatesButton" class="button button-small" type="button">Close duplicates</button>
+      </div>
+
+      <div class="toolbar" role="toolbar" aria-label="Tab actions">
+        <div class="save-row">
+          <input
+            id="sessionNameInput"
+            class="text-input"
+            type="text"
+            maxlength="120"
+            placeholder="Session name…"
+            placeholder="Session name…"
+            aria-label="Save session"
+            aria-label="Save session"
+          />
+          <button id="saveSessionButton" class="button" type="button">Save session</button>
+        </div>
+        <div class="toolbar-row">
+          <button id="saveAllCloseButton" class="button button-ghost" type="button">Save all &amp; close</button>
+          <button id="restorePreviousButton" class="button button-ghost" type="button">Restore previous session</button>
+        </div>
+      </div>
+
+      <main class="content">
+        <section aria-labelledby="tabsHeading">
+          <h2 id="tabsHeading" class="section-heading visually-hidden">Tabs</h2>
+          <ul id="tabsList" class="tabs-list" role="listbox" aria-label="Open tabs"></ul>
+          <p id="tabsEmpty" class="empty" hidden></p>
+        </section>
+
+        <section aria-labelledby="sessionsHeading">
+          <div class="section-header">
+            <h2 id="sessionsHeading" class="section-heading">Saved sessions</h2>
+            <div class="section-actions">
+              <button id="exportButton" class="button button-small button-ghost" type="button">Export</button>
+              <label class="button button-small button-ghost file-label" for="importInput">Import</label>
+              <input id="importInput" type="file" accept="application/json,.json" hidden />
+            </div>
+          </div>
+          <ul id="sessionsList" class="sessions-list"></ul>
+          <p id="sessionsEmpty" class="empty">No saved sessions yet.</p>
+        </section>
+
+        <section aria-labelledby="closedHeading">
+          <h2 id="closedHeading" class="section-heading">Recently closed</h2>
+          <ul id="closedList" class="closed-list"></ul>
+          <p id="closedEmpty" class="empty">No recently closed tabs.</p>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Ctrl+K search · ↑↓ navigate · Enter open · Ctrl+W close</span>
+        <span id="versionLabel"></span>
+      </footer>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+    <script type="module" src="popup.js"></script>
+      <!-- Preview harness: fills the real popup markup with static demo tabs. -->
+    <script src="/preview/demo.js" defer></script>
+  </body>
+</html>

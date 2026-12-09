@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Generated brand assets are committed (they are part of the deliverable),
+# so nothing under public/ is ignored here.

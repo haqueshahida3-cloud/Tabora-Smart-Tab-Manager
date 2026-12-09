@@ -1,0 +1,29 @@
+{
+  "name": "TabNest — Firefox Tab Manager",
+  "short_name": "TabNest",
+  "description": "A privacy-first tab manager for Mozilla Firefox. Search, deduplicate and save your tabs into named sessions — all stored locally.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0a12",
+  "theme_color": "#7c5cff",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
