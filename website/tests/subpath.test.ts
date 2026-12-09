@@ -9,8 +9,8 @@
  */
 
 import { afterAll, describe, expect, it } from "vitest";
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
@@ -35,11 +35,11 @@ function buildWithBase(): void {
   built = true;
 }
 
-describe("sub-path deployment", () => {
-  afterAll(() => {
-    rmSync(out, { recursive: true, force: true });
-  });
+afterAll(() => {
+  rmSync(out, { recursive: true, force: true });
+});
 
+describe("sub-path deployment", () => {
   it("every internal link and asset is prefixed with the base path", () => {
     buildWithBase();
     const pages = ["index.html", "features/index.html", "privacy/index.html", "404.html"];
@@ -96,5 +96,65 @@ describe("sub-path deployment", () => {
     const faq = readFileSync(join(out, "faq/index.html"), "utf8");
     expect(faq).not.toMatch(/href="\/(faq|install|contact|roadmap)\//);
     expect(faq).toContain(`${BASE}/install/`);
+  }, 60_000);
+});
+
+describe("the deployable artifact", () => {
+  /**
+   * Regression guard for a real incident: `npm run test` ran after
+   * `npm run build` in CI, and the test setup rebuilt dist/ without
+   * SITE_ORIGIN. Build green, tests green, and GitHub Pages served an
+   * unstyled page because every asset pointed at "/assets/...".
+   *
+   * These pin the two protections that stop it happening again.
+   */
+  it("the test setup does not rebuild a dist/ that is already correct", () => {
+    const setup = readFileSync(join(root, "tests/setup/build-on-demand.ts"), "utf8");
+    // It must inspect the existing output and return early.
+    expect(setup).toContain("expected");
+    expect(setup).toMatch(/return;/);
+    // and it must never delete SITE_ORIGIN to force a root build
+    expect(setup).not.toMatch(/delete\s+env\.SITE_ORIGIN/);
+  });
+
+  it("verify-dist refuses a build whose URLs lack the base path", () => {
+    // Build a correct project-site artifact, then corrupt one URL the way the
+    // incident did and confirm the verifier rejects it.
+    buildWithBase();
+    const page = join(out, "index.html");
+    const original = readFileSync(page, "utf8");
+    expect(original).toContain(`${BASE}/assets/site.css`);
+
+    writeFileSync(
+      page,
+      original.replace(`"${BASE}/assets/site.css"`, '"/assets/site.css"'),
+      "utf8",
+    );
+
+    const result = spawnSync(process.execPath, [join(root, "scripts/verify-dist.mjs")], {
+      cwd: root,
+      env: { ...process.env, SITE_ORIGIN: ORIGIN, BUILD_OUT_DIR: out },
+      encoding: "utf8",
+    });
+
+    expect(result.status, "verify-dist should reject a root-relative asset").toBe(1);
+    expect(result.stderr).toContain(`${BASE}/assets/site.css`);
+
+    writeFileSync(page, original, "utf8"); // restore for any later assertion
+  }, 60_000);
+
+  it("the popup preview loads nothing that is not shipped", () => {
+    buildWithBase();
+    const popup = join(out, "preview/popup.html");
+    const html = readFileSync(popup, "utf8");
+
+    for (const match of html.matchAll(/(?:href|src)="([^"#][^"]*)"/g)) {
+      const target = match[1] ?? "";
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) continue;
+      const resolved = target.startsWith("/")
+        ? join(out, target.slice(BASE.length))
+        : join(out, "preview", target);
+      expect(existsSync(resolved), `preview references missing file "${target}"`).toBe(true);
+    }
   }, 60_000);
 });

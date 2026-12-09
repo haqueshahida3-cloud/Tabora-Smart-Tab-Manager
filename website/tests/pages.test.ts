@@ -15,6 +15,29 @@ import { JSDOM } from "jsdom";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 
+/**
+ * Base path of the build under test, derived from the same SITE_ORIGIN the
+ * build used. Tests must not assume a root deploy: on a GitHub Pages project
+ * site every internal URL carries "/<repo>". Hard-coding "/faq/" here is what
+ * let a root-deployed build pass as if it were the deployable one.
+ */
+const BASE = (() => {
+  const origin = process.env.SITE_ORIGIN?.trim();
+  if (!origin) return "";
+  try {
+    const path = new URL(origin).pathname.replace(/\/$/, "");
+    return path === "/" ? "" : path;
+  } catch {
+    return "";
+  }
+})();
+
+/** Absolute internal URL for a site path, e.g. url("/faq/") -> "/repo/faq/". */
+function url(path: string): string {
+  if (path === "/" || path === "") return BASE === "" ? "/" : `${BASE}/`;
+  return `${BASE}${path}`;
+}
+
 interface PageCase {
   name: string;
   file: string;
@@ -157,7 +180,10 @@ describe("content integrity", () => {
       "contact/",
     ]);
     for (const href of navSets[0] ?? []) {
-      const clean = (href ?? "").replace(/^\/|\/$/g, "");
+      // Strip the deploy base path before comparing against built routes.
+      const withoutBase =
+        BASE && (href ?? "").startsWith(`${BASE}/`) ? (href ?? "").slice(BASE.length) : href ?? "";
+      const clean = withoutBase.replace(/^\/|\/$/g, "");
       expect(clean === "" || routes.has(`${clean}/`), `nav link ${href} has no page`).toBe(true);
     }
   });
@@ -198,8 +224,8 @@ describe("content integrity", () => {
     const hrefs = Array.from(doc.querySelectorAll("footer.site-footer a")).map((a) =>
       a.getAttribute("href"),
     );
-    expect(hrefs).toContain("/privacy/");
-    expect(hrefs).toContain("/terms/");
+    expect(hrefs).toContain(url("/privacy/"));
+    expect(hrefs).toContain(url("/terms/"));
   });
 
   it("exposes the support email as a real mailto link", () => {
@@ -297,7 +323,7 @@ describe("content integrity", () => {
 
   it("home page links to installation and shows the download call to action", () => {
     const doc = load("index.html");
-    const ctas = Array.from(doc.querySelectorAll('a[href="/install/"]'));
+    const ctas = Array.from(doc.querySelectorAll(`a[href="${url("/install/")}"]`));
     expect(ctas.length).toBeGreaterThanOrEqual(2);
     expect(doc.body.textContent).toContain("Get TabNest for Firefox");
   });
@@ -321,6 +347,6 @@ describe("content integrity", () => {
   it("404 page is noindex and offers a way back", () => {
     const doc = load("404.html");
     expect(doc.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex");
-    expect(doc.querySelector('a[href="/"]')).not.toBeNull();
+    expect(doc.querySelector(`a[href="${url("/")}"]`)).not.toBeNull();
   });
 });

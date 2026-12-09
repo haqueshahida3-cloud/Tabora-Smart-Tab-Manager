@@ -13,7 +13,9 @@
     "serve": "node scripts/serve.mjs",
     "dev": "npm run build && npm run serve",
     "assets": "python3 scripts/make-assets.py",
-    "check": "npm run typecheck && npm run lint && npm run build && npm run test"
+    "check": "npm run typecheck && npm run lint && npm run build && npm run test && npm run verify",
+    "verify": "node scripts/verify-dist.mjs",
+    "build:pages": "node scripts/build.mjs --deploy && node scripts/verify-dist.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

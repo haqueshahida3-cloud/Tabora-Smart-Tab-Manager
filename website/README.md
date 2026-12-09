@@ -22,9 +22,31 @@ npm run serve      # → http://localhost:4173
 | `npm run build` | Render all pages, bundle CSS/JS, emit sitemap, robots, 404, and audit every internal link |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm run lint` | ESLint |
-| `npm run test` | Vitest: page structure, accessibility, client behaviour, and **claim verification** |
+| `npm run test` | Vitest: page structure, accessibility, client behaviour, **claim verification** and sub-path deploys |
+| `npm run verify` | **Checks the finished `dist/`** — every internal URL, asset, metadata tag, sitemap and robots entry must match `SITE_ORIGIN`. Run this immediately before deploying. |
+| `npm run build:pages` | `build --deploy` then `verify`; what CI builds |
 | `npm run serve` | Serve `dist/` with directory-index + 404 behaviour |
-| `npm run check` | typecheck → lint → test → build |
+| `npm run check` | typecheck → lint → build → test → **verify** |
+
+### Why `verify` exists
+
+`dist/` is what gets deployed, and a build can be correct while the folder that
+is uploaded is not. That happened: `npm run test` ran after `npm run build` in
+CI, and the test setup rebuilt `dist/` without `SITE_ORIGIN`. Build green, tests
+green, and GitHub Pages served the site unstyled because every asset pointed at
+`/assets/...` while the site lived at `/<repo>/`. The embedded popup preview
+404'd for the same reason.
+
+Two rules keep it from recurring:
+
+1. `tests/setup/build-on-demand.ts` **never rebuilds a `dist/` that already
+   matches** the requested origin — so a test run cannot replace a deployable
+   artifact with a different one.
+2. `scripts/verify-dist.mjs` inspects the finished folder as the last gate
+   before upload, and the deploy job re-checks the **live site** after
+   publishing: it fetches the CSS, JS, icons and popup preview and asserts each
+   returns 200 and that the served HTML references the stylesheet under the base
+   path, not at the domain root.
 
 ## Architecture
 
