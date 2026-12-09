@@ -3,7 +3,7 @@ import { renderPage, type PageMeta } from "../components/layout.js";
 import { icons } from "../components/icons.js";
 import { ctaBand, featureGrid, sectionHeading } from "../components/sections.js";
 import { FAQ } from "../content/faq.js";
-import { SITE } from "../lib/site.js";
+import { SITE, asset, href, rewriteContentLinks } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "",
@@ -31,7 +31,7 @@ function popupPreview(): HtmlValue {
   return html`<div class="demo-wrap" data-reveal>
     <div class="demo-frame">
       <iframe
-        src="/preview/popup.html"
+        src="${asset("preview/popup.html")}"
         title="Live preview of the TabNest popup interface"
         loading="lazy"
         width="420"
@@ -40,7 +40,7 @@ function popupPreview(): HtmlValue {
     </div>
     <p class="demo-caption">
       This is the real TabNest popup, running live —
-      <a href="/preview/popup.html" target="_blank" rel="noopener">open it full size</a>.
+      <a href="${href("preview/popup.html")}" target="_blank" rel="noopener">open it full size</a>.
       Use the theme menu inside it to preview dark and light.
     </p>
   </div>`;
@@ -62,10 +62,10 @@ function hero(): HtmlValue {
         </p>
 
         <div class="btn-row" style="margin-top:1.6rem">
-          <a class="btn btn--primary btn--lg" href="/install/"
+          <a class="btn btn--primary btn--lg" href="${href("install/")}"
             >${icons.download(18)} Get TabNest for Firefox</a
           >
-          <a class="btn btn--ghost btn--lg" href="/features/">See what it does</a>
+          <a class="btn btn--ghost btn--lg" href="${href("features/")}">See what it does</a>
         </div>
 
         <ul class="hero__meta">
@@ -176,7 +176,7 @@ function highlights(): HtmlValue {
         ])}
       </div>
       <div class="center" style="margin-top:2rem">
-        <a class="btn btn--ghost" href="/features/"
+        <a class="btn btn--ghost" href="${href("features/")}"
           >Full feature breakdown ${icons.arrowRight(15)}</a
         >
       </div>
@@ -211,8 +211,8 @@ function privacy(): HtmlValue {
             </li>
           </ul>
           <div class="btn-row" style="margin-top:1.5rem">
-            <a class="btn btn--ghost" href="/privacy/">Read the privacy policy</a>
-            <a class="btn btn--ghost" href="/about/#verify"
+            <a class="btn btn--ghost" href="${href("privacy/")}">Read the privacy policy</a>
+            <a class="btn btn--ghost" href="${href("about/#verify")}"
               >How to verify this yourself ${icons.arrowUpRight(15)}</a
             >
           </div>
@@ -298,7 +298,7 @@ function faqPreview(): HtmlValue {
               (entry) => html`<details class="faq-item">
                 <summary>${entry.question}</summary>
                 <div class="faq-answer">
-                  <p>${raw(entry.answer)}</p>
+                  <p>${raw(rewriteContentLinks(entry.answer))}</p>
                 </div>
               </details>`.value,
             )
@@ -306,7 +306,7 @@ function faqPreview(): HtmlValue {
         )}
       </div>
       <div class="center" style="margin-top:1.8rem">
-        <a class="btn btn--ghost" href="/faq/"
+        <a class="btn btn--ghost" href="${href("faq/")}"
           >All questions &amp; searchable FAQ ${icons.arrowRight(15)}</a
         >
       </div>

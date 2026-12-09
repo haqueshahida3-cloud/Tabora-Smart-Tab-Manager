@@ -22,6 +22,16 @@ import { register } from "node:module";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const origin = (process.env.SITE_ORIGIN || "https://tabnest.pages.dev").replace(/\/$/, "");
+// A GitHub Pages *project* site is served from /<repo>, so links need a base.
+const basePath = (() => {
+  try {
+    const path = new URL(origin).pathname.replace(/\/$/, "");
+    return path === "/" ? "" : path;
+  } catch {
+    return "";
+  }
+})();
+console.log(`[build] origin: ${origin}${basePath ? `  basePath: ${basePath}` : ""}`);
 
 // ---- TypeScript loader so we can import the page modules directly --------
 register("./ts-loader.mjs", import.meta.url);
@@ -111,7 +121,12 @@ Sitemap: ${origin}/sitemap.xml
   "utf8",
 );
 
-// GitHub Pages: don't run Jekyll (keeps _-prefixed paths and speeds builds)
+// GitHub Pages: don't run Jekyll (keeps paths literal and speeds builds).
+//
+// The Actions-based deploy (actions/upload-pages-artifact) publishes through
+// the Pages API, which never runs Jekyll, so no marker file is needed there;
+// that uploader also strips dotfiles by default. The marker is emitted for
+// branch-based Pages and for any static host that expects it.
 writeFileSync(join(dist, ".nojekyll"), "", "utf8");
 
 // Cloudflare Pages honours _headers. Applied only for deploy builds so the
@@ -142,8 +157,14 @@ if (process.argv.includes("--deploy")) {
 const htmlFiles = written.map((page) => page.file);
 const problems = [];
 
+// Strip the deploy base path so "/repo/assets/x.css" resolves to dist/assets/x.css
+const stripBase = (urlPath) =>
+  basePath && urlPath.startsWith(`${basePath}/`)
+    ? urlPath.slice(basePath.length)
+    : urlPath;
+
 const exists = (urlPath) => {
-  const clean = decodeURI(urlPath.split("#")[0].split("?")[0]);
+  const clean = decodeURI(stripBase(urlPath.split("#")[0].split("?")[0]));
   if (clean === "" || clean === "/") return existsSync(join(dist, "index.html"));
   const candidates = [
     join(dist, clean),
@@ -154,7 +175,7 @@ const exists = (urlPath) => {
 };
 
 const routeExists = (urlPath) => {
-  const clean = urlPath.replace(/^\/|\/$/g, "");
+  const clean = stripBase(urlPath).replace(/^\/|\/$/g, "");
   return written.some((page) => page.path.replace(/\/$/, "") === clean);
 };
 
@@ -170,16 +191,17 @@ for (const file of htmlFiles) {
       continue;
     }
     const pathOnly = target.split("#")[0];
+    // Routes end in "/" (directory index); anything else is a real file.
     if (pathOnly.endsWith("/")) {
       if (!routeExists(pathOnly)) problems.push(`${file}: not a built route -> ${target}`);
     } else if (!exists(pathOnly)) {
-      problems.push(`${file}: missing asset -> ${target}`);
+      problems.push(`${file}: missing file -> ${target}`);
     }
   }
 
   // local src references (skip protocol-relative/external/data)
   for (const match of content.matchAll(/src="(\/[^"]*)"/g)) {
-    const target = match[1].split("#")[0];
+    const target = stripBase(match[1].split("#")[0]);
     if (!existsSync(join(dist, target))) problems.push(`${file}: missing src -> ${target}`);
   }
 }

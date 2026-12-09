@@ -84,15 +84,47 @@ served with sensible caching and security headers.
 
 ### GitHub Pages
 
-A workflow is included at `.github/workflows/website.yml`. To enable it:
+A workflow is included at `.github/workflows/website.yml`.
+
+**One-time setup (repository admin) — required before the first deploy:**
 
 1. **Settings → Pages → Build and deployment → Source:** *GitHub Actions*.
-2. Push to `main` — the workflow builds `website/` and publishes `dist/`.
-3. Set the repository variable `SITE_ORIGIN` (Settings → Secrets and variables →
-   Actions → Variables) to `https://<user>.github.io/<repo>` so absolute URLs are correct.
+
+This step cannot be automated. Creating a Pages site is a repository-administration
+operation, and the Actions `GITHUB_TOKEN` can never perform it — no `permissions:`
+entry grants it, and `actions/configure-pages` with `enablement: true` only works with
+a personal access token. Until Pages is enabled, the deploy job fails with
+`Failed to create deployment (status: 404)`.
+
+The workflow checks this up front and reports it as a plain instruction rather than a
+bare 404, so a failure at that step means "Pages is not enabled yet", not "the build
+is broken".
+
+After that:
+
+2. Push to `main` (touching `website/**`) — the workflow builds and publishes `dist/`.
+3. Leave `SITE_ORIGIN` unset and the workflow derives
+   `https://<owner>.github.io/<repo>` automatically. Set the repository variable
+   `SITE_ORIGIN` (Settings → Secrets and variables → Actions → Variables) only to
+   override it, e.g. for a custom domain or a user/organisation site.
+
+#### Sub-path deployments
+
+A project site is served from `https://<owner>.github.io/<repo>/`, not from the domain
+root. `SITE_ORIGIN` therefore carries that path, and the build derives a base path from
+it: internal links, assets, the webmanifest, canonical URLs, Open Graph tags and
+`sitemap.xml` all include it. A user/organisation site (`https://<owner>.github.io`)
+has a root path, so no prefix is applied and nothing changes.
+
+`tests/subpath.test.ts` builds the site with a project-site origin and asserts that
+every emitted link stays inside the base path and resolves on disk, so this cannot
+silently regress.
 
 Because all output is plain files with directory indexes (`/faq/index.html`), the site
-works on GitHub Pages without any rewrite rules. `.nojekyll` is emitted automatically.
+works on GitHub Pages without any rewrite rules. `.nojekyll` is emitted for branch-based
+Pages and other static hosts; the Actions-based deploy publishes through the Pages API,
+which does not run Jekyll, and the Pages artifact uploader strips dotfiles by default —
+so the marker is not required there.
 
 ### Any static host
 

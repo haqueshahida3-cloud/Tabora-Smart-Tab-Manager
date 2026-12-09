@@ -8,6 +8,7 @@ import { renderPage, type PageMeta } from "../components/layout.js";
 import { icons } from "../components/icons.js";
 import { ctaBand, pageHeader, sectionHeading } from "../components/sections.js";
 import { PHASES, STATUS_LABEL, type Phase } from "../content/roadmap.js";
+import { href } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "roadmap/",
@@ -80,7 +81,7 @@ export function render(): { meta: PageMeta; body: string } {
         <p class="small" style="margin-bottom:0">
           Priorities can shift — data safety and Firefox compatibility always come before new
           features. If a phase changes materially, this page and the
-          <a href="/changelog/">changelog</a> will say so.
+          <a href="${href("changelog/")}">changelog</a> will say so.
         </p>
       </div>
 
@@ -98,8 +99,8 @@ export function render(): { meta: PageMeta; body: string } {
         lead: "Feature requests are read, and the ones that describe a real problem tend to shape later phases.",
       })}
       <div class="btn-row" style="margin-top:1.2rem">
-        <a class="btn btn--primary" href="/contact/#features">Request a feature</a>
-        <a class="btn btn--ghost" href="/faq/">Read the FAQ</a>
+        <a class="btn btn--primary" href="${href("contact/#features")}">Request a feature</a>
+        <a class="btn btn--ghost" href="${href("faq/")}">Read the FAQ</a>
       </div>
       <p class="small muted" style="margin-top:1.2rem;margin-bottom:0">
         ${icons.check(14)} A note on scope: TabNest will stay Firefox-only, will keep storing data

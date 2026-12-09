@@ -11,7 +11,7 @@ import { html, raw, type HtmlValue } from "../lib/html.js";
 import { renderPage, type PageMeta } from "../components/layout.js";
 import { icons } from "../components/icons.js";
 import { ctaBand, pageHeader, sectionHeading } from "../components/sections.js";
-import { SITE } from "../lib/site.js";
+import { SITE, href } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "install/",
@@ -225,7 +225,7 @@ export function render(): { meta: PageMeta; body: string } {
         </table>
       </div>
       <p class="small muted" style="margin-top:0.8rem">
-        Full detail is in the <a href="/privacy/">privacy policy</a>.
+        Full detail is in the <a href="${href("privacy/")}">privacy policy</a>.
       </p>
 
       <h2 style="margin-top:2.5rem" id="uninstall">Updating and uninstalling</h2>
@@ -241,7 +241,7 @@ export function render(): { meta: PageMeta; body: string } {
         <li>
           <strong>Uninstalling removes your data.</strong> Saved sessions and settings are deleted
           when the extension is removed. Export anything you want to keep first — see
-          <a href="/help/#export">exporting sessions</a>.
+          <a href="${href("help/#export")}">exporting sessions</a>.
         </li>
       </ul>
     </div>

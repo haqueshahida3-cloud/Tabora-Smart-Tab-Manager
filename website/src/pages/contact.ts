@@ -10,7 +10,7 @@ import { html } from "../lib/html.js";
 import { renderPage, type PageMeta } from "../components/layout.js";
 import { icons } from "../components/icons.js";
 import { pageHeader, sectionHeading } from "../components/sections.js";
-import { SITE } from "../lib/site.js";
+import { SITE, href } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "contact/",
@@ -69,7 +69,7 @@ function contactCards() {
       icon: icons.lightbulb,
       title: "Request a feature",
       body: "Check the roadmap first, then send your idea.",
-      action: html`<a class="btn btn--ghost btn--sm" href="/roadmap/">See the roadmap</a>`,
+      action: html`<a class="btn btn--ghost btn--sm" href="${href("roadmap/")}">See the roadmap</a>`,
     },
   ];
 
@@ -266,8 +266,8 @@ export function render(): { meta: PageMeta; body: string } {
       </div>
       <p class="small muted" style="margin-top:0.75rem">
         Before reporting, it is worth checking the
-        <a href="/help/">troubleshooting guide</a> and the
-        <a href="/faq/">FAQ</a> — many problems have a one-line fix.
+        <a href="${href("help/")}">troubleshooting guide</a> and the
+        <a href="${href("faq/")}">FAQ</a> — many problems have a one-line fix.
       </p>
     </div>
   </section>
@@ -315,7 +315,7 @@ export function render(): { meta: PageMeta; body: string } {
 
       <p class="small muted" style="margin-top:1rem">
         Please do not send feature requests privately expecting a commitment — ideas are prioritised
-        on the <a href="/roadmap/">roadmap</a> against data-safety and Firefox compatibility work.
+        on the <a href="${href("roadmap/")}">roadmap</a> against data-safety and Firefox compatibility work.
       </p>
     </div>
   </section>
@@ -330,7 +330,7 @@ export function render(): { meta: PageMeta; body: string } {
       <p style="margin-top:1.2rem">
         Email <a href="mailto:${SITE.email}">${SITE.email}</a> with the subject
         <code>Privacy</code>. Because TabNest has no server-side data, there is normally nothing to
-        locate or delete on our side — but if you believe the <a href="/privacy/">privacy policy</a>
+        locate or delete on our side — but if you believe the <a href="${href("privacy/")}">privacy policy</a>
         is inaccurate, or the extension behaves differently from what it describes, please tell us
         and we will investigate and correct it.
       </p>

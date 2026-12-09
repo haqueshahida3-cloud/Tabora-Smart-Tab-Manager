@@ -228,3 +228,50 @@ describe("repository hygiene", () => {
     }
   });
 });
+
+describe("deploy base path", () => {
+  /**
+   * A GitHub Pages project site is served from /<repo>, so root-relative
+   * links like "/assets/site.css" would 404. These tests pin the behaviour
+   * that made the first deploy fail.
+   */
+  it("treats a bare origin as no base path", async () => {
+    const site = await import("../src/lib/site.js");
+    // No SITE_ORIGIN in the test environment -> default origin, root deploy.
+    expect(site.useBasePath()).toBe(false);
+    expect(site.basePath()).toBe("");
+    expect(site.href("faq/")).toBe("/faq/");
+    expect(site.asset("assets/site.css")).toBe("/assets/site.css");
+  });
+
+  it("the build script supports a sub-path deploy", () => {
+    const build = readFileSync(join(websiteRoot, "scripts/build.mjs"), "utf8");
+    // The base path must be derived from SITE_ORIGIN and applied to the audit.
+    expect(build).toContain("basePath");
+    expect(build).toContain("SITE_ORIGIN");
+    expect(build).toContain("stripBase");
+  });
+
+  it("no page hard-codes a root-relative link", () => {
+    const offenders: string[] = [];
+    for (const file of walk(join(websiteRoot, "src"))) {
+      if (!file.endsWith(".ts")) continue;
+      // Content data files are string-based and rewritten at render time.
+      if (file.includes("/content/")) continue;
+      // Skip this test file's own illustrative string literals.
+      if (file.endsWith("claims.test.ts")) continue;
+      const code = readFileSync(file, "utf8");
+      for (const match of code.matchAll(/(?:href|src)="(\/[^"$][^"]*)"/g)) {
+        offenders.push(`${file.replace(websiteRoot + "/", "")}: ${match[1]}`);
+      }
+    }
+    expect(offenders, `hard-coded root-relative links: ${offenders.join(", ")}`).toEqual([]);
+  });
+
+  it("content link rewriting respects the base path", async () => {
+    const site = await import("../src/lib/site.js");
+    // Without a base path content is returned untouched.
+    const input = '<a href="/faq/">FAQ</a>';
+    expect(site.rewriteContentLinks(input)).toBe(input);
+  });
+});

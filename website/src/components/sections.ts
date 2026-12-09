@@ -4,6 +4,7 @@
 
 import { html, type HtmlValue } from "../lib/html.js";
 import { icons } from "./icons.js";
+import { linkTarget } from "../lib/site.js";
 
 export type IconName = keyof typeof icons;
 
@@ -64,11 +65,11 @@ export function ctaBand(options: {
         <h2>${options.title}</h2>
         <p class="lead">${options.body}</p>
         <div class="btn-row">
-          <a class="btn btn--primary btn--lg" href="${options.primaryHref ?? "/install/"}"
+          <a class="btn btn--primary btn--lg" href="${linkTarget(options.primaryHref ?? "install/")}"
             >${options.primaryLabel ?? "Install TabNest"} ${icons.download(16)}</a
           >
           ${options.secondaryHref
-            ? html`<a class="btn btn--ghost btn--lg" href="${options.secondaryHref}"
+            ? html`<a class="btn btn--ghost btn--lg" href="${linkTarget(options.secondaryHref)}"
                 >${options.secondaryLabel ?? "Learn more"}</a
               >`
             : null}

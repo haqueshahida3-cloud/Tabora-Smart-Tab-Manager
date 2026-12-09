@@ -29,8 +29,8 @@ export function render(): { meta: PageMeta; body: string } {
       </p>
 
       <div class="btn-row" style="justify-content:center;margin:1.6rem 0 2.4rem">
-        <a class="btn btn--primary" href="/">${icons.arrowRight(16)} Back to the home page</a>
-        <a class="btn btn--ghost" href="/install/">Install TabNest</a>
+        <a class="btn btn--primary" href="${href("")}">${icons.arrowRight(16)} Back to the home page</a>
+        <a class="btn btn--ghost" href="${href("install/")}">Install TabNest</a>
       </div>
 
       <div class="card" style="text-align:left">
@@ -44,14 +44,14 @@ export function render(): { meta: PageMeta; body: string } {
               )
               .join(""),
           )}
-          <li><a href="/help/">Troubleshooting</a></li>
-          <li><a href="/contact/">Contact &amp; support</a></li>
+          <li><a href="${href("help/")}">Troubleshooting</a></li>
+          <li><a href="${href("contact/")}">Contact &amp; support</a></li>
         </ul>
       </div>
 
       <p class="small muted" style="margin-top:1.6rem">
         Think this is a broken link on our side?
-        <a href="/contact/">Tell us where it was</a> and we will fix it.
+        <a href="${href("contact/")}">Tell us where it was</a> and we will fix it.
       </p>
     </div>
   </section>`;

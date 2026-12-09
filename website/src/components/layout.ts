@@ -8,7 +8,7 @@
  */
 
 import { html, raw, renderToString, type HtmlValue } from "../lib/html.js";
-import { FOOTER_LINKS, NAV, SITE, absoluteUrl, href } from "../lib/site.js";
+import { FOOTER_LINKS, NAV, SITE, absoluteUrl, asset, href } from "../lib/site.js";
 import { icons } from "./icons.js";
 
 export interface PageMeta {
@@ -81,13 +81,13 @@ function head(meta: PageMeta): string {
     <meta name="twitter:description" content="${escapeAttr(meta.description)}" />
     <meta name="twitter:image" content="${escapeAttr(ogImage)}" />
 
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" href="${asset("favicon.ico")}" sizes="32x32" />
+    <link rel="icon" href="${asset("icon.svg")}" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="${asset("apple-touch-icon.png")}" />
+    <link rel="manifest" href="${asset("site.webmanifest")}" />
 
-    <link rel="preload" href="/assets/site.css" as="style" />
-    <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="preload" href="${asset("assets/site.css")}" as="style" />
+    <link rel="stylesheet" href="${asset("assets/site.css")}" />
     <script>${THEME_BOOTSTRAP}</script>
     ${jsonLd}
   </head>`;
@@ -116,7 +116,7 @@ function header(currentPath: string): HtmlValue {
   return html`<a class="skip-link" href="#main">Skip to main content</a>
     <header class="site-header">
       <div class="container site-header__inner">
-        <a class="brand" href="/" ${onHome ? raw('aria-current="page"') : null}>
+        <a class="brand" href="${href("")}" ${onHome ? raw('aria-current="page"') : null}>
           <span class="brand__mark" aria-hidden="true">${icons.logo(19)}</span>
           <span>TabNest</span>
         </a>
@@ -137,7 +137,7 @@ function header(currentPath: string): HtmlValue {
             <span data-theme-icon="dark" hidden>${icons.moon(18)}</span>
             <span data-theme-icon="light" hidden>${icons.sun(18)}</span>
           </button>
-          <a class="btn btn--primary btn--sm" href="/install/">Get TabNest</a>
+          <a class="btn btn--primary btn--sm" href="${href("install/")}">Get TabNest</a>
           <button
             type="button"
             class="icon-btn nav-toggle"
@@ -191,7 +191,7 @@ function footer(currentPath: string): HtmlValue {
     <div class="container">
       <div class="footer__grid">
         <div class="footer__brand">
-          <a class="brand" href="/">
+          <a class="brand" href="${href("")}">
             <span class="brand__mark" aria-hidden="true">${icons.logo(19)}</span>
             <span>TabNest</span>
           </a>
@@ -242,8 +242,8 @@ export function renderPage(page: PageContent): string {
       ${page.body}
     </main>
     ${footer(page.meta.path)}
-    <script src="/assets/site.js" defer></script>
-    ${joinFragments(scripts.map((src) => html`<script src="${src}" defer></script>`))}
+    <script src="${asset("assets/site.js")}" defer></script>
+    ${joinFragments(scripts.map((src) => html`<script src="${asset(src)}" defer></script>`))}
   </body>
 </html>`;
 

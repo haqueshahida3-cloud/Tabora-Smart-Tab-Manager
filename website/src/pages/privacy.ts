@@ -12,7 +12,7 @@
 import { html, raw } from "../lib/html.js";
 import { renderPage, type PageMeta } from "../components/layout.js";
 import { pageHeader } from "../components/sections.js";
-import { SITE } from "../lib/site.js";
+import { SITE, href } from "../lib/site.js";
 
 const meta: PageMeta = {
   path: "privacy/",
@@ -44,7 +44,7 @@ function sidebar(): ReturnType<typeof html> {
     <ul>
       ${raw(
         SECTIONS.map(
-          ([id, label]) => html`<li><a href="/privacy/#${id}">${label}</a></li>`.value,
+          ([id, label]) => html`<li><a href="${href(`privacy/#${id}`)}">${label}</a></li>`.value,
         ).join(""),
       )}
     </ul>
@@ -280,7 +280,7 @@ export function render(): { meta: PageMeta; body: string } {
         <p>
           If a future version of TabNest changes how it handles data — for example by adding an
           optional sync feature — this policy will be updated before that version is released, the
-          change will be noted in the <a href="/changelog/">changelog</a>, and the extension's
+          change will be noted in the <a href="${href("changelog/")}">changelog</a>, and the extension's
           permission prompts will change accordingly.
         </p>
         <p>
@@ -293,7 +293,7 @@ export function render(): { meta: PageMeta; body: string } {
           Questions about this policy or about data handling:
           <a href="mailto:${SITE.email}">${SITE.email}</a>. You can also open an issue on
           <a href="${SITE.githubIssues}" rel="noopener">GitHub</a> or use the
-          <a href="/contact/">contact page</a>.
+          <a href="${href("contact/")}">contact page</a>.
         </p>
       </div>
     </div>

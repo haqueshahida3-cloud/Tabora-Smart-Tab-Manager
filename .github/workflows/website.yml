@@ -2,6 +2,16 @@ name: Website
 
 # Builds and tests the official site in ./website and, on main, publishes it
 # to GitHub Pages. The extension itself has its own workflow and is untouched.
+#
+# PREREQUISITE (one-time, repository admin):
+#   Settings → Pages → Build and deployment → Source: GitHub Actions
+#
+# Creating a Pages site is a repository-administration operation. The Actions
+# token can never perform it (no workflow permission grants it), so a run that
+# tries before Pages is enabled fails with:
+#   "Failed to create deployment (status: 404) ... Ensure GitHub Pages has been enabled"
+# That is a settings problem, not a workflow problem. The deploy job below also
+# fails fast with a clear message instead of attempting the same call.
 
 on:
   push:
@@ -55,8 +65,12 @@ jobs:
 
       - name: Build
         env:
-          # Keeps canonical URLs, OG tags and sitemap.xml correct for Pages.
-          # Set the repository variable SITE_ORIGIN to override.
+          # Must match the real deployment, including any sub-path, because it
+          # drives canonical URLs, Open Graph tags, sitemap.xml AND every
+          # internal link. A GitHub Pages project site lives at
+          # https://<owner>.github.io/<repo>, so the sub-path matters.
+          # Override with the repository variable SITE_ORIGIN for a custom
+          # domain or a user/organisation site.
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
         run: npm run build
 
@@ -78,6 +92,20 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check that GitHub Pages is enabled
+        id: pages-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Distinguish "Pages not enabled" from a real deploy failure, so the
+          # log says what to fix instead of a bare 404.
+          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
+            echo "GitHub Pages is configured; deploying."
+          else
+            echo "::error title=GitHub Pages is not enabled::Enable it once: Settings → Pages → Build and deployment → Source: GitHub Actions. Then re-run this workflow (Actions → Website → Re-run all jobs). No workflow permission can create the Pages site, so this step cannot fix it automatically."
+            exit 1
+          fi
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
