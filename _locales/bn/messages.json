@@ -1,0 +1,302 @@
+{
+  "extensionName": {
+    "message": "TabNest",
+    "description": "Name of the extension."
+  },
+  "extensionDescription": {
+    "message": "Firefox-এর জন্য একটি পেশাদার ট্যাব ম্যানেজার: খুঁজুন, সাজান, ডুপ্লিকেট সরান এবং সেশন সংরক্ষণ করুন।",
+    "description": "Short description shown in the Add-ons Manager."
+  },
+  "searchPlaceholder": {
+    "message": "শিরোনাম বা URL দিয়ে ট্যাব খুঁজুন…",
+    "description": "Placeholder text for the tab search input."
+  },
+  "searchLabel": {
+    "message": "ট্যাব খুঁজুন",
+    "description": "Accessible label for the search input."
+  },
+  "tabCount": {
+    "message": "{count}টি ট্যাব",
+    "description": "Tab count label. {count} is the number of open tabs.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "noResults": {
+    "message": "আপনার খোঁজের সাথে কোনো ট্যাব মেলেনি।",
+    "description": "Shown when the search filter matches no tabs."
+  },
+  "noTabs": {
+    "message": "কোনো খোলা ট্যাব নেই।",
+    "description": "Shown when there are no open tabs."
+  },
+  "closeTab": {
+    "message": "ট্যাব বন্ধ করুন",
+    "description": "Tooltip and accessible label for the close button on a tab row."
+  },
+  "pinTab": {
+    "message": "ট্যাব পিন করুন",
+    "description": "Tooltip for pinning a tab."
+  },
+  "unpinTab": {
+    "message": "ট্যাব আনপিন করুন",
+    "description": "Tooltip for unpinning a tab."
+  },
+  "muteTab": {
+    "message": "ট্যাব মিউট করুন",
+    "description": "Tooltip for muting a tab."
+  },
+  "unmuteTab": {
+    "message": "ট্যাব আনমিউট করুন",
+    "description": "Tooltip for unmuting a tab."
+  },
+  "duplicateTab": {
+    "message": "ট্যাব ডুপ্লিকেট করুন",
+    "description": "Tooltip for duplicating a tab."
+  },
+  "moveLeft": {
+    "message": "ট্যাব বামে সরান",
+    "description": "Tooltip for moving a tab one position left."
+  },
+  "moveRight": {
+    "message": "ট্যাব ডানে সরান",
+    "description": "Tooltip for moving a tab one position right."
+  },
+  "activateTab": {
+    "message": "ট্যাবে যান",
+    "description": "Accessible label for activating a tab."
+  },
+  "pinned": {
+    "message": "পিন করা",
+    "description": "Badge text for pinned tabs."
+  },
+  "muted": {
+    "message": "মিউট করা",
+    "description": "Badge text for muted tabs."
+  },
+  "duplicatesFound": {
+    "message": "{count}টি ডুপ্লিকেট ট্যাব পাওয়া গেছে",
+    "description": "Banner text when duplicate tabs are detected.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "closeDuplicates": {
+    "message": "ডুপ্লিকেট বন্ধ করুন",
+    "description": "Button that closes duplicate tabs, keeping one copy of each URL."
+  },
+  "saveSession": {
+    "message": "সেশন সংরক্ষণ",
+    "description": "Button that saves the current tabs as a named session."
+  },
+  "sessionNamePlaceholder": {
+    "message": "সেশনের নাম…",
+    "description": "Placeholder for the session name input."
+  },
+  "save": {
+    "message": "সংরক্ষণ",
+    "description": "Generic save button."
+  },
+  "cancel": {
+    "message": "বাতিল",
+    "description": "Generic cancel button."
+  },
+  "sessions": {
+    "message": "সংরক্ষিত সেশন",
+    "description": "Heading for the saved sessions list."
+  },
+  "noSessions": {
+    "message": "এখনো কোনো সংরক্ষিত সেশন নেই।",
+    "description": "Empty state for the sessions list."
+  },
+  "restore": {
+    "message": "পুনরুদ্ধার",
+    "description": "Button that restores a saved session."
+  },
+  "delete": {
+    "message": "মুছুন",
+    "description": "Button that deletes a saved session."
+  },
+  "sessionRestored": {
+    "message": "সেশন পুনরুদ্ধার করা হয়েছে।",
+    "description": "Confirmation message after restoring a session."
+  },
+  "sessionSaved": {
+    "message": "সেশন সংরক্ষণ করা হয়েছে।",
+    "description": "Confirmation message after saving a session."
+  },
+  "sessionDeleted": {
+    "message": "সেশন মোছা হয়েছে।",
+    "description": "Confirmation message after deleting a session."
+  },
+  "saveAllAndClose": {
+    "message": "সব সংরক্ষণ ও বন্ধ",
+    "description": "Button that saves all tabs as a session and closes them safely."
+  },
+  "saveAllAndCloseConfirm": {
+    "message": "সব {count}টি ট্যাব একটি সেশন হিসেবে সংরক্ষণ করে বন্ধ করবেন? পরে সংরক্ষিত সেশন থেকে পুনরুদ্ধার করতে পারবেন।",
+    "description": "Confirmation dialog before closing all tabs.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "recentlyClosed": {
+    "message": "সম্প্রতি বন্ধ করা",
+    "description": "Heading for the recently closed tabs list."
+  },
+  "noClosedTabs": {
+    "message": "সম্প্রতি বন্ধ করা কোনো ট্যাব নেই।",
+    "description": "Empty state for recently closed tabs."
+  },
+  "restorePreviousSession": {
+    "message": "আগের সেশন পুনরুদ্ধার",
+    "description": "Button that restores the automatically backed-up previous session."
+  },
+  "noPreviousSession": {
+    "message": "আগের সেশনের কোনো ব্যাকআপ নেই।",
+    "description": "Shown when there is no previous-session backup to restore."
+  },
+  "theme": {
+    "message": "থিম",
+    "description": "Label for the theme selector."
+  },
+  "themeDark": {
+    "message": "গাঢ়",
+    "description": "Dark theme option."
+  },
+  "themeLight": {
+    "message": "হালকা",
+    "description": "Light theme option."
+  },
+  "themeSystem": {
+    "message": "সিস্টেম",
+    "description": "System theme option, follows the operating system."
+  },
+  "language": {
+    "message": "ভাষা",
+    "description": "Label for the language selector."
+  },
+  "languageEnglish": {
+    "message": "English",
+    "description": "English language option."
+  },
+  "languageBangla": {
+    "message": "বাংলা (Bangla)",
+    "description": "Bangla language option."
+  },
+  "settings": {
+    "message": "সেটিংস",
+    "description": "Button that opens the options page."
+  },
+  "shortcutsHint": {
+    "message": "Ctrl+K খোঁজ · ↑↓ নেভিগেট · Enter খুলুন · Ctrl+W বন্ধ",
+    "description": "Hint text describing popup keyboard shortcuts."
+  },
+  "commandOpenPopup": {
+    "message": "TabNest পপআপ খুলুন",
+    "description": "Command description for opening the popup."
+  },
+  "commandCloseDuplicates": {
+    "message": "ডুপ্লিকেট ট্যাব বন্ধ করুন",
+    "description": "Command description for closing duplicate tabs."
+  },
+  "commandSaveSession": {
+    "message": "বর্তমান ট্যাবগুলো সেশন হিসেবে সংরক্ষণ করুন",
+    "description": "Command description for saving a session."
+  },
+  "commandRestoreLastClosed": {
+    "message": "সর্বশেষ বন্ধ ট্যাব পুনরুদ্ধার করুন",
+    "description": "Command description for restoring the last closed tab."
+  },
+  "errorGeneric": {
+    "message": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+    "description": "Generic error message."
+  },
+  "errorRestrictedPage": {
+    "message": "এই পৃষ্ঠা পরিচালনা করা যায় না (যেমন ব্রাউজারের অভ্যন্তরীণ পৃষ্ঠা)।",
+    "description": "Shown when an action targets a restricted page."
+  },
+  "exportSessions": {
+    "message": "এক্সপোর্ট",
+    "description": "Button that exports saved sessions as JSON."
+  },
+  "importSessions": {
+    "message": "ইমপোর্ট",
+    "description": "Button that imports saved sessions from JSON."
+  },
+  "importSuccess": {
+    "message": "সেশন ইমপোর্ট করা হয়েছে।",
+    "description": "Confirmation after importing sessions."
+  },
+  "importError": {
+    "message": "ইমপোর্ট করা যায়নি: ফাইলটি বৈধ TabNest সেশন ফাইল নয়।",
+    "description": "Error shown when imported data fails validation."
+  },
+  "confirmCloseDuplicates": {
+    "message": "{count}টি ডুপ্লিকেট ট্যাব বন্ধ করবেন? প্রতিটি পৃষ্ঠার একটি কপি খোলা থাকবে।",
+    "description": "Confirmation before closing duplicates.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "TabNest সেটিংস",
+    "description": "Title of the options page."
+  },
+  "optionsIntro": {
+    "message": "TabNest-এর রূপ ও আচরণ বেছে নিন। সব তথ্য আপনার ডিভাইসেই থাকে।",
+    "description": "Intro text on the options page."
+  },
+  "showBadge": {
+    "message": "ট্যাব সংখ্যার ব্যাজ দেখান",
+    "description": "Setting that toggles the tab count badge on the toolbar button."
+  },
+  "confirmBulkClose": {
+    "message": "সব ট্যাব বন্ধের আগে নিশ্চিত করুন",
+    "description": "Setting that requires confirmation before bulk closing."
+  },
+  "versionLabel": {
+    "message": "সংস্করণ",
+    "description": "Label for the extension version."
+  },
+  "settingsSaved": {
+    "message": "সেটিংস সংরক্ষণ করা হয়েছে।",
+    "description": "Confirmation shown after saving the options page."
+  },
+  "settingsInvalid": {
+    "message": "সেটিংস সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+    "description": "Shown when persisting options fails."
+  },
+  "optionsSubtitle": {
+    "message": "আপনার কাজের ধরন অনুযায়ী TabNest সাজান।",
+    "description": "Subtitle on the options page."
+  },
+  "languageSystem": {
+    "message": "সিস্টেম (Firefox-এর ভাষা)",
+    "description": "Language option that follows the Firefox UI language."
+  },
+  "tabCountOne": {
+    "message": "{count}টি ট্যাব খোলা",
+    "description": "Tab counter when exactly one tab is open."
+  },
+  "duplicatesFoundOne": {
+    "message": "{count}টি ডুপ্লিকেট ট্যাব পাওয়া গেছে",
+    "description": "Duplicate banner when exactly one extra copy exists."
+  },
+  "saveAllAndCloseConfirmOne": {
+    "message": "খোলা ১টি ট্যাব সেশন হিসেবে সংরক্ষণ করে বন্ধ করবেন? পরে সংরক্ষিত সেশন থেকে পুনরুদ্ধার করতে পারবেন।",
+    "description": "Confirmation for save-all-and-close with a single tab."
+  }
+}
