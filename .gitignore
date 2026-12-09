@@ -4,3 +4,7 @@ artifacts/
 coverage/
 *.log
 .DS_Store
+
+# website build output
+website/node_modules/
+website/dist/
