@@ -2,7 +2,7 @@
   "name": "tabnest-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Official TabNest website — static, dependency-free runtime, TypeScript source.",
+  "description": "Official TabNest website \u2014 static, dependency-free runtime, TypeScript source.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -13,7 +13,7 @@
     "serve": "node scripts/serve.mjs",
     "dev": "npm run build && npm run serve",
     "assets": "python3 scripts/make-assets.py",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run build && npm run test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
